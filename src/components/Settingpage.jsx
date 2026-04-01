@@ -1,0 +1,199 @@
+import React, { useState } from "react";
+import styled from "styled-components";
+const SetTimerCard = styled.div`
+height:350px;
+width:400px;
+border-radius:20px;
+background:blue;`
+
+const SettingCard = styled.div`
+height:500px;
+width:600px;
+justify-content: center;
+background:black;
+display:flex;
+flex-direction:column;
+
+align-items:center;`
+
+const Header = styled.div`
+display :flex;
+flex-direction:row;
+    justify-content: space-between;
+    margin-left: 10px;
+    margin-right: 10px;
+
+background:pink;
+
+`;
+const Contianer = styled.div`
+display:flex;
+width:100%;
+height:100%;
+flex-direction:column;
+    justify-content: center; 
+gap:20px; `
+
+const Sec = styled.div`
+display:flex;
+justify-content:center;
+flex-direction:row;
+align-items:center;
+`;
+
+const Min = styled.div`
+display:flex;
+justify-content:center;
+flex-direction:row;
+align-items:center;
+`;
+const ButtonsCards = styled.div`
+display:flex;
+justify-content:center;
+gap:30px;
+align-items:center;
+`;
+
+
+const TimerCard = styled.div`
+height:350px;
+width:400px;
+border-radius:20px;
+background:blue;
+display: flex;
+    justify-content: center;
+    flex-direction: column;
+    align-items: center;`
+    ;
+
+const TimerClock = styled.div`
+height:150px;
+width:200px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 54px;
+border-radius:50%;
+border-color:skyblue;
+background:white;`
+
+const ButtonSectionCard = styled.div`
+dispay:flex;
+justify-content:space-between;`
+
+
+function Settingpage() {
+
+
+
+    const [buttonstate, updatestate] = useState(false);
+    const [MinsTime, updateMinsTime] = useState('');
+    const [SecsTime, updateSecsTime] = useState('');
+    const SaveClickingFumction = (() => {
+        updatestate(true);
+        console.log(MinsTime, "Mins Selected")
+        console.log(SecsTime, "SecsTime")
+    });
+
+
+    const ResetClickingFunction = () => {
+        updateMinsTime('');
+        updateSecsTime("");
+    }
+
+
+    const MinFunctionValue = (res) => {
+        updateMinsTime(res.target.value);
+
+    };
+
+
+    const SecFunctionValue = (e) => {
+        updateSecsTime(e.target.value);
+
+    };
+
+
+
+
+
+    const TimerStartedFunction = (e) => {
+        let MinsValue = parseInt(MinsTime);
+        let SecsValue = parseInt(SecsTime);
+      console.log(typeof(MinsValue),"akhila" ,typeof(SecsValue));
+     
+      if (MinsValue!= 0){
+       updateSecsTime(SecsValue-1)
+       if (SecsValue == 0){
+        updateSecsTime(60)
+       updateMinsTime(MinsValue-1)
+       }
+
+      }
+
+    }
+
+    const ResetFunction=()=>{
+        updateMinsTime(0)
+        updateSecsTime(0)
+    }
+
+const ReSetPage=()=>{
+    updatestate(false)
+}
+    return (
+        <>
+            <SettingCard>
+                {buttonstate ? <TimerCard>
+
+                    <TimerClock>
+                        {MinsTime}:{SecsTime}
+                    </TimerClock>
+                    <ButtonSectionCard>
+                        <button onClick={TimerStartedFunction}>Start</button>
+                        <button onClick={ResetFunction}>Reset</button>
+                        <button onClick={ReSetPage}>Set Timer</button>
+                    </ButtonSectionCard>
+
+
+
+
+
+                </TimerCard> :
+                    <SetTimerCard>
+                        <Header>
+                            <div>Set Timer</div>
+                            <div>X</div>
+                        </Header>
+                        <Contianer>
+                            <Min> <div>Minutes:</div>
+
+                                <input type="number" value={MinsTime} onChange={MinFunctionValue} placeholder="0" />
+                                {/* <p>{MinsTime}</p> */}
+                            </Min>
+                            <Sec>
+                                <div>Seconds:</div>
+
+
+                                <input type="number" value={SecsTime} onChange={SecFunctionValue} placeholder="0" />
+                                {/* <p>{SecsTime}</p> */}
+
+                            </Sec>
+
+                            <ButtonsCards>
+                                <button style={{ height: "30px", width: "50px" }} onClick={SaveClickingFumction}>Save</button>
+                                <button style={{ height: "30px", width: "50px" }} onClick={ResetClickingFunction}>Reset</button>
+                            </ButtonsCards>
+                        </Contianer>
+                    </SetTimerCard>
+                }
+
+
+
+
+
+            </SettingCard>
+        </>
+    )
+}
+export default Settingpage;
