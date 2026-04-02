@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import styled from "styled-components";
 const SetTimerCard = styled.div`
 height:350px;
@@ -53,8 +53,11 @@ justify-content:center;
 gap:30px;
 align-items:center;
 `;
+const EndCard=styled.div`
+display:flex;
+flex-direction:column;
 
-
+`;
 const TimerCard = styled.div`
 height:350px;
 width:400px;
@@ -64,8 +67,7 @@ display: flex;
     justify-content: center;
     flex-direction: column;
     align-items: center;`
-    ;
-
+    
 const TimerClock = styled.div`
 height:150px;
 width:200px;
@@ -78,17 +80,18 @@ border-color:skyblue;
 background:white;`
 
 const ButtonSectionCard = styled.div`
-dispay:flex;
-justify-content:space-between;`
+display: flex;
+    gap: 20px;
+    margin-top: 20px;
+`;
 
 
 function Settingpage() {
-
-
-
     const [buttonstate, updatestate] = useState(false);
     const [MinsTime, updateMinsTime] = useState('');
     const [SecsTime, updateSecsTime] = useState('');
+    const [pause, setIsPaused]=useState(false)
+
     const SaveClickingFumction = (() => {
         updatestate(true);
         console.log(MinsTime, "Mins Selected")
@@ -102,58 +105,91 @@ function Settingpage() {
     }
 
 
-    const MinFunctionValue = (res) => {
-        updateMinsTime(res.target.value);
+  const MinFunctionValue = (e) => {
+    updateMinsTime(Number(e.target.value) || 0);
+};
 
+const SecFunctionValue = (e) => {
+    updateSecsTime(Number(e.target.value) || 0);
+};
+
+useEffect(() => {
+    if (!buttonstate) return;
+
+    const interval = setInterval(() => {
+        if (!pause) {
+            TimerStartedFunction();
+        }
+    }, 1000);
+
+    return () => clearInterval(interval);
+}, [MinsTime, SecsTime, pause]);
+
+
+    const TimerStartedFunction = () => {
+setIsPaused(false)
+        let mins = parseInt(MinsTime);
+        let secs = parseInt(SecsTime);
+
+        if (mins === 0 && secs === 0) {
+            return;
+        }
+
+        if (secs === 0) {
+            if (mins > 0) {
+                updateMinsTime(mins - 1);
+                updateSecsTime(59);
+            }
+        } else {
+            updateSecsTime(secs - 1);
+        }
     };
 
 
-    const SecFunctionValue = (e) => {
-        updateSecsTime(e.target.value);
+  
 
-    };
+const PauseFunction = () => {
+    setIsPaused((prev) => !prev);
+};
 
-
-
-
-
-    const TimerStartedFunction = (e) => {
-        let MinsValue = parseInt(MinsTime);
-        let SecsValue = parseInt(SecsTime);
-      console.log(typeof(MinsValue),"akhila" ,typeof(SecsValue));
-     
-      if (MinsValue!= 0){
-       updateSecsTime(SecsValue-1)
-       if (SecsValue == 0){
-        updateSecsTime(60)
-       updateMinsTime(MinsValue-1)
-       }
-
-      }
+    const ReSetPage = () => {
+  
+        updatestate(false)
+               setIsPaused(false);
+               updateMinsTime('');
+               updateSecsTime('');
 
     }
-
-    const ResetFunction=()=>{
-        updateMinsTime(0)
-        updateSecsTime(0)
-    }
-
-const ReSetPage=()=>{
-    updatestate(false)
-}
     return (
         <>
             <SettingCard>
                 {buttonstate ? <TimerCard>
 
                     <TimerClock>
-                        {MinsTime}:{SecsTime}
+                        {MinsTime}:
+                        {/* {(MinsTime<=9)?"0"+MinsTime:MinsTime} */}
+                     {SecsTime <= 9 ? "0" + Number(SecsTime) : SecsTime}
+
+                       
                     </TimerClock>
+
+                    {(Number(MinsTime) === 0 && Number(SecsTime) === 0)&& <EndCard>
+                    <div style={{color:"red"}}>Time up !</div>
+                    <div style={{color:"red"}}>
+                       Great Job Take a break!</div></EndCard>
+                    }
+
                     <ButtonSectionCard>
                         <button onClick={TimerStartedFunction}>Start</button>
-                        <button onClick={ResetFunction}>Reset</button>
+
+
+
+                    <button onClick={PauseFunction}>
+    {pause ? "Resume" : "Pause"}
+</button>
                         <button onClick={ReSetPage}>Set Timer</button>
                     </ButtonSectionCard>
+
 
 
 
@@ -168,14 +204,26 @@ const ReSetPage=()=>{
                         <Contianer>
                             <Min> <div>Minutes:</div>
 
-                                <input type="number" value={MinsTime} onChange={MinFunctionValue} placeholder="0" />
+                        <input
+  type="number"
+  value={MinsTime === 0 ? "" : MinsTime}
+  onChange={MinFunctionValue}
+  placeholder="0"
+/>
+
+
                                 {/* <p>{MinsTime}</p> */}
                             </Min>
                             <Sec>
                                 <div>Seconds:</div>
 
 
-                                <input type="number" value={SecsTime} onChange={SecFunctionValue} placeholder="0" />
+                              <input
+  type="number"
+  value={SecsTime === 0 ? "" : SecsTime}
+  onChange={SecFunctionValue}
+  placeholder="0"
+/>
                                 {/* <p>{SecsTime}</p> */}
 
                             </Sec>
